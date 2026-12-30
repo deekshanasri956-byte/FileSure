@@ -5,6 +5,12 @@
 
 FileSure is a company intelligence dashboard that transforms structured financial filing records into clear business insights. It helps business owners, Chartered Accountants and legal professionals understand a company's financial journey without manually analysing raw filing data.
 
+## Project Status
+
+FileSure is a working frontend prototype built with React and Vite.
+It uses synthetic company filing data to demonstrate financial
+analysis, data quality checks and business storytelling.
+
 ## Project Overview
 
 FileSure uses company filing data to explain what happened to a business over the years. It presents financial performance, highlights unusual data patterns and provides a simple year-by-year company story.
@@ -16,6 +22,11 @@ FileSure uses company filing data to explain what happened to a business over th
 - **Company Story:** Explains year-by-year financial changes.
 - **Business Insights:** Calculates revenue growth and profit margin.
 - **Data Quality Checks:** Identifies duplicate financial-year filings, missing values and revenue declines.
+The dashboard preserves original filing records and applies
+a priority-based approach to identify the effective filing
+when multiple records exist for the same financial year.
+Missing values are displayed as unavailable rather than
+being treated as zero.
 - **Filing Records:** Displays the original filing data in a structured table.
 - **JSON Download:** Allows users to download the original filing records.
 - **Responsive Design:** Supports desktop and mobile screens.
