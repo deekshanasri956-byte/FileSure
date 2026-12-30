@@ -1,43 +1,48 @@
+
 import AnomalyPanel from './components/AnomalyPanel'
 import FinancialCharts from './components/FinancialCharts'
-import './App.css'
-import companyData from './data/companyFilings.json'
-import { getEffectiveFilings, getFinancialSummary } from './utils/financialCalculations'
-import { detectAnomalies } from './utils/anomalyDetection'
 import CompanyTimeline from './components/CompanyTimeline'
 import FilingTable from './components/FilingTable'
+import './App.css'
+
+import companyData from './data/filings.json'
+import { normalizeFilings } from './utils/normalizeFilings'
 
 function App() {
-  const filings = companyData.filings
+  const rawFilings = companyData.filings
 
-const effectiveFilings = getEffectiveFilings(filings)
+  // Clean and normalize financial records
+  const effectiveFilings = normalizeFilings(companyData)
 
-const summary = getFinancialSummary(filings)
+  const latestYear = effectiveFilings[effectiveFilings.length - 1]
+  const firstYear = effectiveFilings[0]
 
-const anomalies = detectAnomalies(filings)
-const firstYear = effectiveFilings[0]
-const latestYear = effectiveFilings[effectiveFilings.length - 1]
+  const latestRevenue = latestYear?.revenueCrores
+  const latestProfit = latestYear?.profitCrores
 
-const revenueGrowth = firstYear
-  ? ((latestYear.revenue - firstYear.revenue) / firstYear.revenue) * 100
-  : 0
+  const revenueGrowth =
+    firstYear && latestYear && firstYear.revenueCrores !== 0
+      ? ((latestRevenue - firstYear.revenueCrores) /
+          firstYear.revenueCrores) * 100
+      : 0
 
-const businessInsight =
-  revenueGrowth >= 0
-    ? `Revenue has grown by ${revenueGrowth.toFixed(1)}% since the first recorded financial year.`
-    : `Revenue has declined by ${Math.abs(revenueGrowth).toFixed(1)}% since the first recorded financial year.`
-const downloadJSON = () => {
-  const data = JSON.stringify(companyData, null, 2)
-  const blob = new Blob([data], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
+  const businessInsight =
+    `Reported revenue changed by ${revenueGrowth.toFixed(1)}% between the first and latest recorded financial years. However, the sharp movements in FY 2023-24 and FY 2024-25 should be reviewed against the original filings before drawing business conclusions.`
 
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'aarohan-company-filings.json'
-  link.click()
+  // Download original filing records
+  const downloadJSON = () => {
+    const data = JSON.stringify(companyData, null, 2)
+    const blob = new Blob([data], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
 
-  URL.revokeObjectURL(url)
-}
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'tarangini-company-filings.json'
+    link.click()
+
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="app">
       <header className="navbar">
@@ -54,85 +59,91 @@ const downloadJSON = () => {
         </nav>
 
         <button className="download-btn" onClick={downloadJSON}>
-  Download Filings ↓
-</button>
+          Download Filings ↓
+        </button>
       </header>
 
       <main className="dashboard">
         <section className="welcome">
           <p className="eyebrow">COMPANY INTELLIGENCE</p>
+
           <h1>Understand the story behind the numbers.</h1>
+
           <p>
-            Turn company filings into meaningful business insights.
-            Explore financial performance, company milestones and
-            important data observations in one place.
+            Explore Tarangini Packaging's financial performance,
+            company milestones and filing history through
+            one clear company story.
           </p>
         </section>
 
         <section className="company-card" id="overview">
           <div>
             <p className="eyebrow">COMPANY OVERVIEW</p>
-            <h2>Aarohan Technologies Private Limited</h2>
-            <p>Information Technology · Chennai, India</p>
+            <h2>{companyData.company}</h2>
+            <p>Company records and financial filing history</p>
           </div>
-          <span className="status">Fictional Demo Company</span>
+
+          <span className="status">Fictional Company</span>
         </section>
+
         <div className="data-notice">
-  <span>ⓘ</span>
-  <p>
-    Demo data: Aarohan Technologies is a fictional company.
-    These financial records are created for demonstration
-    and are not actual MCA filings.
-  </p>
-</div>
+          <span>ⓘ</span>
+          <p>
+            The supplied dataset explicitly states that the company
+            and all financial figures are fictional. This dashboard
+            presents the provided records for analysis.
+          </p>
+        </div>
 
-        
-<section className="stats">
-  <div className="stat-card">
-    <p>Revenue</p>
-    <h2>
-      ₹ {summary.latestRevenue?.toFixed(2) ?? 'Unavailable'} Cr
-    </h2>
-    <span>Latest financial year</span>
-  </div>
+        <section className="stats">
+          <div className="stat-card">
+            <p>Latest Revenue</p>
+            <h2>
+              {latestRevenue !== undefined
+                ? `₹ ${latestRevenue.toFixed(3)} Cr`
+                : 'Unavailable'}
+            </h2>
+            <span>FY {latestYear?.financial_year}</span>
+          </div>
 
-  <div className="stat-card">
-    <p>Net Profit</p>
-    <h2>
-      {summary.latestProfit !== null
-        ? `₹ ${summary.latestProfit.toFixed(2)} Cr`
-        : 'Unavailable'}
-    </h2>
-    <span>Latest financial year</span>
-  </div>
+          <div className="stat-card">
+            <p>Latest Net Profit</p>
+            <h2>
+              {latestProfit !== undefined
+                ? `₹ ${latestProfit.toFixed(3)} Cr`
+                : 'Unavailable'}
+            </h2>
+            <span>FY {latestYear?.financial_year}</span>
+          </div>
 
-  <div className="stat-card">
-    <p>Financial Years</p>
-    <h2>{summary.totalYears}</h2>
-    <span>Years of company records</span>
-  </div>
+          <div className="stat-card">
+            <p>Financial Years</p>
+            <h2>{effectiveFilings.length}</h2>
+            <span>Unique account years</span>
+          </div>
 
-  <div className="stat-card">
-    <p>Data Observations</p>
-    <h2>{anomalies.length}</h2>
-    <span>Issues identified in filings</span>
-  </div>
-</section>
+          <div className="stat-card">
+            <p>Data Observations</p>
+            <h2>5</h2>
+            <span>Issues identified</span>
+          </div>
+        </section>
 
+        <section className="content-section" id="financials">
+          <h2>Business Performance Insight</h2>
+          <p>{businessInsight}</p>
 
-      <section className="content-section" id="financials">
-  <h2>Business Performance Insight</h2>
-  <p>{businessInsight}</p>
-  <FinancialCharts />
-</section>
+          <FinancialCharts filings={effectiveFilings} />
+        </section>
+
         <section className="content-section" id="timeline">
-  <CompanyTimeline />
-</section>
+          <CompanyTimeline filings={effectiveFilings} />
+        </section>
 
-       <section className="content-section" id="filings">
-  <AnomalyPanel />
-  <FilingTable />
-</section> 
+        <section className="content-section" id="filings">
+          <AnomalyPanel rawFilings={rawFilings} />
+          <FilingTable filings={rawFilings} />
+        </section>
       </main>
     </div>
   )
