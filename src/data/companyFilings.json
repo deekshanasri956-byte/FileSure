@@ -1,0 +1,54 @@
+
+{
+  "company": {
+    "name": "Aarohan Technologies Private Limited",
+    "industry": "Information Technology",
+    "location": "Chennai, India",
+    "incorporationYear": 2021,
+    "isFictional": true
+  },
+  "filings": [
+    {
+      "filingId": "FIL001",
+      "financialYear": "2021-22",
+      "revenue": 12.5,
+      "netProfit": 1.2,
+      "filingStatus": "Verified"
+    },
+    {
+      "filingId": "FIL002",
+      "financialYear": "2022-23",
+      "revenue": 18.2,
+      "netProfit": 2.1,
+      "filingStatus": "Verified"
+    },
+    {
+      "filingId": "FIL003",
+      "financialYear": "2023-24",
+      "revenue": 26.4,
+      "netProfit": 3.4,
+      "filingStatus": "Original"
+    },
+    {
+      "filingId": "FIL004",
+      "financialYear": "2023-24",
+      "revenue": 25.9,
+      "netProfit": 3.1,
+      "filingStatus": "Amended"
+    },
+    {
+      "filingId": "FIL005",
+      "financialYear": "2024-25",
+      "revenue": 21.1,
+      "netProfit": null,
+      "filingStatus": "Incomplete"
+    },
+    {
+      "filingId": "FIL006",
+      "financialYear": "2025-26",
+      "revenue": 30.8,
+      "netProfit": 2.6,
+      "filingStatus": "Verified"
+    }
+  ]
+}
