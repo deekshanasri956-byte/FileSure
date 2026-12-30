@@ -1,3 +1,8 @@
+# FileSure – Company Story Dashboard
+
+🚀 **Live Website:** https://filesure-xi-flax.vercel.app/
+
+💻 **GitHub Repository:** https://github.com/deekshanasri956-byte/FileSure
 
 # FileSure – Company Intelligence Dashboard
 
